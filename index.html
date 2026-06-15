@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hi Paddu!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 50%, #ff85b3 100%);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* ── KINDER JOY BACKGROUND ── */
+    .grid {
+      position: fixed; inset: -8%;
+      width: 116%; height: 116%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      pointer-events: none; z-index: 0;
+    }
+    .cell { display: flex; align-items: center; justify-content: center; }
+    .egg {
+      opacity: 0.7;
+      animation: rotate var(--dur,4s) linear infinite var(--delay,0s),
+                 float  var(--fdur,5s) ease-in-out infinite var(--delay,0s);
+    }
+    .egg img { width:90px; height:90px; object-fit:contain; }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes float  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      position: fixed; inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .page.show { display: flex; }
+
+    .page.enter { animation: fadeSlideIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards; }
+    .page.leave { animation: fadeSlideOut 0.35s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)    scale(1); }
+    }
+    @keyframes fadeSlideOut {
+      from { opacity: 1; transform: translateY(0)     scale(1); }
+      to   { opacity: 0; transform: translateY(-24px) scale(0.97); }
+    }
+
+    /* ── LAYOUT INSIDE PAGE ── */
+    .layout {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      width: 100%; height: 100%;
+      padding-bottom: 0;
+    }
+
+    /* character */
+    .char {
+      height: 80vh;
+      object-fit: contain;
+      flex-shrink: 0;
+      margin-left: 5vw;
+      filter: drop-shadow(0 8px 24px rgba(180,0,80,0.3));
+      align-self: flex-end;
+    }
+
+    /* card */
+    .card {
+      flex-shrink: 0;
+      width: 380px;
+      background: rgba(255,255,255,0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255,255,255,0.55);
+      border-radius: 28px;
+      box-shadow: 0 12px 48px rgba(220,50,120,0.2);
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin: auto 6vw auto 3vw;
+    }
+
+    .card h2 {
+      font-size: 1.55rem; font-weight: 800;
+      color: #880e4f; text-align: center;
+      text-shadow: 0 2px 10px rgba(255,105,180,0.3);
+      line-height: 1.45;
+    }
+    .card p {
+      font-size: 0.98rem; color: #880e4f;
+      text-align: center; opacity: 0.85; line-height: 1.6;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      padding: 12px 34px;
+      border: none; border-radius: 50px;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: scale(1.08); }
+    .btn-yes  { background: linear-gradient(135deg,#f06292,#c2185b); color:#fff; box-shadow:0 4px 18px rgba(194,24,91,0.35); }
+    .btn-soft { background: rgba(255,255,255,0.6); color:#880e4f; border:1.5px solid rgba(194,24,91,0.3); }
+
+    /* ── PASSWORD INPUT ── */
+    .pwd-wrap { position: relative; width: 100%; }
+    .pwd-wrap input {
+      width: 100%;
+      padding: 13px 46px 13px 18px;
+      border: 1.5px solid rgba(194,24,91,0.3);
+      border-radius: 50px;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.65);
+      color: #880e4f; outline: none;
+      text-align: center; letter-spacing: 3px;
+    }
+    .pwd-wrap input::placeholder { letter-spacing:1px; color:#f48fb1; }
+    .pwd-wrap input:focus { border-color:#c2185b; box-shadow:0 0 0 3px rgba(194,24,91,0.15); }
+    .eye {
+      position: absolute; right:15px; top:50%;
+      transform: translateY(-50%);
+      cursor: pointer; font-size:1.1rem; user-select:none;
+    }
+    .err {
+      color:#c2185b; font-size:0.82rem;
+      font-weight:600; text-align:center; min-height:16px;
+    }
+
+    /* ── White flash out transition ── */
+    #flashOut {
+      position:fixed; inset:0; z-index:999;
+      background:white; opacity:0; pointer-events:none;
+      transition: opacity 0.5s ease;
+    }
+    #flashOut.go { opacity:1; }
+  </style>
+</head>
+<body>
+
+  <!-- BG -->
+  <div class="grid" id="grid"></div>
+
+  <!-- ══ PAGE 1 — Home ══ -->
+  <div class="page show" id="p1">
+    <div class="layout">
+      <img class="char" src="1.png" alt="char"/>
+      <div class="card">
+        <h2>HI there r u PADDU ? 🎀</h2>
+        <div class="btn-row">
+          <button class="btn btn-yes"  onclick="go('p1','p2')">Yes 💕</button>
+          <button class="btn btn-soft" onclick="go('p1','p3')">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 2 — Password ══ -->
+  <div class="page" id="p2">
+    <div class="layout">
+      <img class="char" src="2.png" alt="char"/>
+      <div class="card">
+        <h2>Then Prove it! 🔐<br/><small style="font-size:0.95rem;font-weight:600;opacity:0.75">Your name in my mobile ?</small></h2>
+        <div class="pwd-wrap">
+          <input type="password" id="pwdInput" placeholder="✦ your secret ✦" onkeydown="if(event.key==='Enter')checkPwd()"/>
+          <span class="eye" onclick="togglePwd()">👁</span>
+        </div>
+        <div class="err" id="errMsg"></div>
+        <div class="btn-row">
+          <button class="btn btn-yes"  onclick="checkPwd()">Unlock 🗝</button>
+          <button class="btn btn-soft" onclick="go('p2','p1')">← Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3 — Wrong person ══ -->
+  <div class="page" id="p3">
+    <div class="layout">
+      <img class="char" src="3.png" alt="char"/>
+      <div class="card">
+        <h2>Then who the hell are u and how dare to open this, just leave 😤</h2>
+        <button class="btn btn-soft" onclick="go('p3','p1')">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 4 — Wrong password ══ -->
+  <div class="page" id="p4">
+    <div class="layout">
+      <img class="char" src="3.png" alt="char"/>
+      <div class="card">
+        <h2>🚨 INTRUDER ALERT 🚨</h2>
+        <p>Nice try, but that's NOT the password.<br/>This is strictly for PADDU only!<br/>Back off, stranger 😠</p>
+        <button class="btn btn-soft" onclick="go('p4','p2')">← Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flashOut"></div>
+
+  <script>
+    /* BG grid */
+    const grid = document.getElementById('grid');
+    for (let i = 0; i < 42; i++) {
+      const dur = (3+Math.random()*4).toFixed(1)+'s';
+      const fdur = (4+Math.random()*4).toFixed(1)+'s';
+      const delay = (Math.random()*3).toFixed(2)+'s';
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.innerHTML = `<div class="egg" style="--dur:${dur};--fdur:${fdur};--delay:-${delay}"><img src="images-removebg-preview.png"/></div>`;
+      grid.appendChild(cell);
+    }
+
+    /* Page transition */
+    function go(fromId, toId) {
+      const from = document.getElementById(fromId);
+      const to   = document.getElementById(toId);
+
+      from.classList.add('leave');
+      from.addEventListener('animationend', () => {
+        from.classList.remove('show','leave');
+        to.classList.add('show','enter');
+        to.addEventListener('animationend', () => to.classList.remove('enter'), { once: true });
+      }, { once: true });
+
+      const err = document.getElementById('errMsg');
+      if (err) err.textContent = '';
+    }
+
+    /* Password */
+    const SECRET = 'shishi';
+    function checkPwd() {
+      const val = document.getElementById('pwdInput').value.trim().toLowerCase();
+      if (val === SECRET) {
+        document.getElementById('pwdInput').value = '';
+        document.getElementById('errMsg').textContent = '';
+        const flash = document.getElementById('flashOut');
+        flash.classList.add('go');
+        setTimeout(() => { window.location.href = 'birthday.html'; }, 600);
+      } else {
+        document.getElementById('errMsg').textContent = '❌ Wrong password! Are you even Paddu?';
+        document.getElementById('pwdInput').value = '';
+        setTimeout(() => go('p2','p4'), 800);
+      }
+    }
+
+    function togglePwd() {
+      const i = document.getElementById('pwdInput');
+      i.type = i.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+
+</body>
+</html>

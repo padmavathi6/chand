@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kinder Joy Background</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 50%, #ff85b3 100%);
+    }
+
+    .grid {
+      position: fixed;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      pointer-events: none;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .egg {
+      animation: rotate var(--dur, 4s) linear infinite var(--delay, 0s),
+                 float var(--fdur, 5s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0.7;
+    }
+
+    .egg img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(180,0,80,0.3));
+    }
+
+    @keyframes rotate {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  const grid = document.getElementById('grid');
+  const count = 7 * 6; // 42 cells
+
+  for (let i = 0; i < count; i++) {
+    const dur   = (3 + Math.random() * 4).toFixed(1) + 's';
+    const fdur  = (4 + Math.random() * 4).toFixed(1) + 's';
+    const delay = (Math.random() * 3).toFixed(2) + 's';
+
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = `
+      <div class="egg" style="--dur:${dur};--fdur:${fdur};--delay:-${delay}">
+        <img src="images-removebg-preview.png" alt="kinderjoy"/>
+      </div>`;
+    grid.appendChild(cell);
+  }
+</script>
+
+</body>
+</html>
